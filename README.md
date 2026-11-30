@@ -1,16 +1,14 @@
-# ⚽ PelApp — Protótipo Interativo
-
-> *"O jogo não espera."*
+#  PelApp — Protótipo Interativo
 
 Protótipo funcional desenvolvido para a disciplina de **Interação Humano-Computador** da **Universidade Federal de Ouro Preto (UFOP)**. 
 
-O **PelApp** é uma plataforma voltada para facilitar a organização de partidas esportivas amadoras, confirmação de presença com garantia de quórum e reserva de quadras e arenas.
+O **PelApp** é uma plataforma voltada para facilitar a organização de partidas esportivas amadoras.
 
 🔗 **Acesse o protótipo online:** [PelApp — GitHub Pages](https://sxbrinz.github.io/PelApp---Prototype/)
 
 ---
 
-## 🎯 Sobre o Projeto
+##  Sobre o Projeto
 
 A partir de entrevistas e questionários aplicados com estudantes universitários, identificamos que a organização de jogos amadores costuma depender de grupos informais, gerando problemas recorrentes como desistências de última hora, informações desencontradas de horário/local e desequilíbrio entre o nível dos jogadores. 
 
@@ -20,7 +18,7 @@ Por se tratar de um protótipo de validação de UX/UI, todos os dados são pers
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+##  Tecnologias Utilizadas
 
 * **HTML5, CSS3 e JavaScript / React** (build compilado para hospedagem estática)
 * **Leaflet** (visualização interativa de mapas para partidas e arenas)
@@ -30,13 +28,13 @@ Por se tratar de um protótipo de validação de UX/UI, todos os dados são pers
 
 ## 👥 Equipe de Desenvolvimento
 
-Projeto desenvolvido pelos estudantes de Ciência da Computação da UFOP:
-* **Sabrina Teixeira da Silva** (`@sxbrinz`)
+Projeto desenvolvido por:
 * **Arian Selene Daza Ochoa**
 * **Arthur Padilha de Oliveira**
 * **Clóvis Loyola Soares**
 * **Eduardo Caldas Veras**
 * **Miguel Marques Silva Gomes**
+* **Sabrina Teixeira da Silva** (`@sxbrinz`)
 
 ---
 
