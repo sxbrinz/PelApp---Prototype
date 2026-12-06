@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PelApp — Ficha de observação das tarefas</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .task { border-top: 1px solid var(--line); padding: 16px 0; }
+    .task:first-of-type { border-top: 0; padding-top: 0; }
+    .timer { font: 700 22px 'Oswald', monospace; font-variant-numeric: tabular-nums; min-width: 72px; display:inline-block; }
+    .task.running { background: rgba(22,163,74,.06); border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand"><span class="logo">⚡</span><span>PEL<b>APP</b></span></div>
+    <h1>Ficha de observação</h1>
+    <p class="muted">Uso exclusivo do pesquisador. Preencha durante a sessão, sem orientar o participante.</p>
+
+    <section class="card">
+      <div class="grid2">
+        <div class="field">
+          <label for="pid">Código do participante *</label>
+          <input id="pid" type="text" placeholder="Ex.: P01" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="observer">Pesquisador(a) observador(a)</label>
+          <input id="observer" type="text" placeholder="Nome ou iniciais" />
+        </div>
+      </div>
+      <p class="small muted" style="margin:0">Use <strong>Iniciar</strong> quando o participante terminar de ler a tarefa e <strong>Parar</strong> quando ele disser que concluiu (ou desistir). O tempo pode ser corrigido à mão.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tarefas</h2>
+      <div id="tasks"></div>
+    </section>
+
+    <section class="card">
+      <h2>Observações gerais</h2>
+      <textarea id="general" placeholder="Comportamentos, falas em voz alta, hesitações, comentários espontâneos..."></textarea>
+    </section>
+
+    <div id="form-error" class="errmsg" role="alert"></div>
+    <div id="saved" class="ok hidden" role="status"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" type="button" id="save">💾 Salvar observação</button>
+      <a class="btn" id="go-sus" href="sus.html">Abrir questionário SUS →</a>
+      <a class="btn" href="resultados.html">Painel de resultados</a>
+    </div>
+  </main>
+
+  <script src="core.js"></script>
+  <script>
+    const STATUS = [
+      { v: 'sucesso', l: '✓ Concluiu sozinho' },
+      { v: 'ajuda', l: '? Concluiu com dificuldade/dica' },
+      { v: 'falha', l: '✕ Não concluiu' },
+    ];
+    const timers = {};
+    document.getElementById('tasks').innerHTML = TASKS.map(t => `
+      <div class="task" id="task-${t.id}">
+        <p style="margin:0 0 8px;font-weight:700">${t.id}. ${t.name}</p>
+        <div class="row" style="margin-bottom:10px">
+          <span class="timer" id="clock-${t.id}">00:00</span>
+          <button type="button" class="btn" onclick="toggleTimer('${t.id}')" id="btn-${t.id}">▶ Iniciar</button>
+          <label class="small muted" style="margin:0;display:flex;align-items:center;gap:6px">segundos
+            <input type="number" min="0" id="sec-${t.id}" style="width:90px" oninput="syncClock('${t.id}')" />
+          </label>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Resultado da tarefa ${t.id}">
+          ${STATUS.map(s => `<input type="radio" name="st-${t.id}" id="st-${t.id}-${s.v}" value="${s.v}"><label for="st-${t.id}-${s.v}">${s.l}</label>`).join('')}
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label class="small" for="err-${t.id}">Nº de erros / caminhos errados</label><input type="number" min="0" id="err-${t.id}" value="0" /></div>
+          <div><label class="small" for="note-${t.id}">Anotação</label><input type="text" id="note-${t.id}" placeholder="Onde travou, o que falou..." /></div>
+        </div>
+      </div>
+    `).join('');
+
+    function syncClock(id) {
+      const s = Number(document.getElementById('sec-' + id).value) || 0;
+      document.getElementById('clock-' + id).textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function toggleTimer(id) {
+      const btn = document.getElementById('btn-' + id);
+      const input = document.getElementById('sec-' + id);
+      const row = document.getElementById('task-' + id);
+      if (timers[id]) {
+        clearInterval(timers[id].h);
+        delete timers[id];
+        btn.textContent = '▶ Retomar';
+        row.classList.remove('running');
+        return;
+      }
+      Object.keys(timers).forEach(k => toggleTimer(k)); // só um cronômetro por vez
+      const base = Number(input.value) || 0;
+      const start = Date.now();
+      timers[id] = { h: setInterval(() => { input.value = base + Math.floor((Date.now() - start) / 1000); syncClock(id); }, 250) };
+      btn.textContent = '■ Parar';
+      row.classList.add('running');
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('p')) document.getElementById('pid').value = params.get('p');
+    document.getElementById('pid').addEventListener('input', e => {
+      document.getElementById('go-sus').href = 'sus.html?p=' + encodeURIComponent(e.target.value.trim().toUpperCase());
+    });
+
+    document.getElementById('save').addEventListener('click', () => {
+      const err = document.getElementById('form-error');
+      err.textContent = '';
+      Object.keys(timers).forEach(k => toggleTimer(k));
+      const pid = document.getElementById('pid').value.trim().toUpperCase();
+      if (!pid) { err.textContent = 'Informe o código do participante.'; document.getElementById('pid').focus(); return; }
+      const missing = TASKS.filter(t => !document.querySelector(`input[name="st-${t.id}"]:checked`)).map(t => t.id);
+      if (missing.length) { err.textContent = `Marque o resultado de: ${missing.join(', ')}.`; document.getElementById('task-' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      const record = {
+        participantId: pid,
+        timestamp: new Date().toISOString(),
+        observer: document.getElementById('observer').value.trim(),
+        general: document.getElementById('general').value.trim(),
+        tasks: TASKS.map(t => ({
+          id: t.id,
+          status: document.querySelector(`input[name="st-${t.id}"]:checked`).value,
+          seconds: Number(document.getElementById('sec-' + t.id).value) || 0,
+          errors: Number(document.getElementById('err-' + t.id).value) || 0,
+          notes: document.getElementById('note-' + t.id).value.trim(),
+        })),
+      };
+      const d = loadAval();
+      const idx = d.tasks.findIndex(r => r.participantId === pid);
+      if (idx !== -1) d.tasks[idx] = record; else d.tasks.push(record);
+      saveAval(d);
+      const ok = document.getElementById('saved');
+      ok.textContent = `Observação de ${pid} salva${idx !== -1 ? ' (substituiu o registro anterior)' : ''}. Agora entregue o questionário SUS ao participante.`;
+      ok.classList.remove('hidden');
+      document.getElementById('go-sus').href = 'sus.html?p=' + encodeURIComponent(pid);
+    });
+  </script>
+</body>
+</html>

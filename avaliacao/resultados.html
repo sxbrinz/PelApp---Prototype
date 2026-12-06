@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PelApp — Resultados do teste de usabilidade</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .chart-head { display:flex; justify-content:space-between; align-items:flex-start; gap: 12px; flex-wrap: wrap; }
+    .bar { cursor: default; }
+    .bar:hover, .bar:focus { filter: brightness(1.25); outline: none; }
+    .comment { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 10px 0; font-size: 14px; }
+    .comment b { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <main class="wrap wide">
+    <div class="brand"><span class="logo">⚡</span><span>PEL<b>APP</b></span></div>
+    <h1>Resultados do teste de usabilidade</h1>
+    <p class="muted">System Usability Scale (SUS) + desempenho nas 6 tarefas do roteiro • meta do projeto: SUS ≥ 80</p>
+
+    <div id="demo-banner" class="banner hidden" role="status">⚠️ Este painel está mostrando <strong>dados fictícios de exemplo</strong>, só para visualizar o layout. Não use estes números no relatório. <button class="btn" style="min-height:32px;padding:4px 10px;margin-left:6px" onclick="removeDemo()">Remover dados de exemplo</button></div>
+
+    <section class="card">
+      <div class="chart-head">
+        <div>
+          <h2 style="margin-bottom:4px">Dados</h2>
+          <p class="small muted" style="margin:0" id="data-summary"></p>
+        </div>
+        <div class="row">
+          <label class="btn" style="margin:0">📥 Importar respostas (.csv do Google Forms ou .json)<input type="file" accept=".csv,text/csv,.json,application/json" multiple class="hidden" id="import" /></label>
+          <button class="btn" onclick="exportCSV()">📊 Exportar CSV (Excel)</button>
+          <button class="btn" onclick="exportJSON()">⬇️ Exportar JSON</button>
+          <button class="btn" onclick="loadDemo()">🧪 Ver com dados de exemplo</button>
+          <button class="btn danger" onclick="clearAll()">Apagar tudo</button>
+        </div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Questionário SUS: no Google Forms, abra Respostas › ⋮ › Baixar respostas (.csv) e importe o arquivo aqui. A 1ª resposta vira P01, a 2ª P02… (ordem de envio), o mesmo código da ficha de observação. Fichas de observação: exporte o JSON em cada aparelho usado e importe aqui também.</p>
+    </section>
+
+    <div id="empty" class="card hidden">
+      <h2>Nenhuma resposta ainda</h2>
+      <p class="muted">Aplique o roteiro, registre a <a href="observacao.html" style="color:#22C55E">ficha de observação</a> e peça ao participante para responder o <a href="sus.html" style="color:#22C55E">questionário SUS</a>. Os resultados aparecem aqui automaticamente.</p>
+    </div>
+
+    <div id="dash">
+      <section class="tiles" id="tiles"></section>
+
+      <section class="card">
+        <div class="chart-head">
+          <div>
+            <h2 style="margin-bottom:2px">Pontuação SUS por participante</h2>
+            <p class="small muted" style="margin:0">Escala 0–100. Linhas de referência: 68 (média de mercado) e 80 (meta do projeto).</p>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Visualização"><input type="radio" name="v1" id="v1c" checked onchange="toggleView('p', false)"><label for="v1c">Gráfico</label><input type="radio" name="v1" id="v1t" onchange="toggleView('p', true)"><label for="v1t">Tabela</label></div>
+        </div>
+        <div id="chart-p"></div>
+        <div id="table-p" class="hidden"></div>
+      </section>
+
+      <section class="card">
+        <div class="chart-head">
+          <div>
+            <h2 style="margin-bottom:2px">Contribuição média de cada afirmação</h2>
+            <p class="small muted" style="margin:0">0 = pior, 4 = melhor (itens pares já invertidos). Itens abaixo de 2,5 apontam onde a experiência mais perde pontos.</p>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Visualização"><input type="radio" name="v2" id="v2c" checked onchange="toggleView('i', false)"><label for="v2c">Gráfico</label><input type="radio" name="v2" id="v2t" onchange="toggleView('i', true)"><label for="v2t">Tabela</label></div>
+        </div>
+        <div id="chart-i"></div>
+        <div id="table-i" class="hidden"></div>
+      </section>
+
+      <section class="card">
+        <div class="chart-head">
+          <div>
+            <h2 style="margin-bottom:2px">Resultado das tarefas</h2>
+            <p class="small muted" style="margin:0">Percentual de participantes por resultado, em cada tarefa do roteiro.</p>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Visualização"><input type="radio" name="v3" id="v3c" checked onchange="toggleView('t', false)"><label for="v3c">Gráfico</label><input type="radio" name="v3" id="v3t" onchange="toggleView('t', true)"><label for="v3t">Tabela</label></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--good)"></i>✓ Concluiu sozinho</span><span><i style="background:var(--warning)"></i>? Com dificuldade/dica</span><span><i style="background:var(--critical)"></i>✕ Não concluiu</span></div>
+        <div id="chart-t"></div>
+        <div id="table-t" class="hidden"></div>
+      </section>
+
+      <section class="card">
+        <h2>Perfil dos participantes</h2>
+        <div id="profile"></div>
+      </section>
+
+      <section class="card">
+        <h2>Comentários e observações</h2>
+        <div id="comments"></div>
+      </section>
+    </div>
+  </main>
+  <div class="tip" id="tip" role="tooltip"></div>
+
+  <script src="core.js"></script>
+  <script>
+    const tip = document.getElementById('tip');
+    function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(e); }
+    function moveTip(e) {
+      const r = tip.getBoundingClientRect();
+      const x = Math.min(window.innerWidth - r.width - 8, (e.clientX || 0) + 14);
+      const y = Math.max(8, (e.clientY || 0) - r.height - 10);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    }
+    function hideTip() { tip.style.display = 'none'; }
+    function bindTips(root) {
+      root.querySelectorAll('[data-tip]').forEach(el => {
+        const html = el.getAttribute('data-tip');
+        el.addEventListener('mouseenter', e => showTip(e, html));
+        el.addEventListener('mousemove', moveTip);
+        el.addEventListener('mouseleave', hideTip);
+        el.addEventListener('focus', () => { const b = el.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.top }, html); });
+        el.addEventListener('blur', hideTip);
+      });
+    }
+    function toggleView(k, table) {
+      document.getElementById('chart-' + k).classList.toggle('hidden', table);
+      document.getElementById('table-' + k).classList.toggle('hidden', !table);
+    }
+
+    /* Barras horizontais de uma série (rótulo à esquerda, valor à direita da barra) */
+    function hbar({ rows, max, refs = [], labelW = 120, color = 'var(--series-1)', valueFmt = v => fmt(v) }) {
+      const W = 760, rowH = 30, barH = 18, top = 22, right = 50;
+      const plotW = W - labelW - right;
+      const H = top + rows.length * rowH + 8;
+      const x = v => labelW + (v / max) * plotW;
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de barras">`;
+      for (let t = 0; t <= max; t += max / 4) {
+        s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 4}" y2="${H - 6}" stroke="rgba(255,255,255,.07)"/>`;
+        s += `<text x="${x(t)}" y="12" text-anchor="middle">${fmt(t, max <= 4 ? 0 : 0)}</text>`;
+      }
+      rows.forEach((r, i) => {
+        const y = top + i * rowH + (rowH - barH) / 2;
+        const w = Math.max(2, x(r.value) - labelW);
+        s += `<text x="${labelW - 8}" y="${y + barH / 2 + 4}" text-anchor="end" style="fill:var(--text)">${escapeHtml(r.label)}</text>`;
+        s += `<path class="bar" tabindex="0" data-tip="${escapeHtml(r.tip)}" fill="${color}" d="M${labelW},${y} h${w - 4} a4,4 0 0 1 4,4 v${barH - 8} a4,4 0 0 1 -4,4 h-${w - 4} z"/>`;
+        s += `<text x="${labelW + w + 6}" y="${y + barH / 2 + 4}" style="fill:var(--text);font-variant-numeric:tabular-nums">${valueFmt(r.value)}</text>`;
+      });
+      refs.forEach(rf => {
+        s += `<line x1="${x(rf.v)}" x2="${x(rf.v)}" y1="${top - 6}" y2="${H - 6}" stroke="${rf.c || '#cbd5e1'}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+        s += `<text x="${x(rf.v) + 4}" y="${H - 8}" style="fill:${rf.c || '#cbd5e1'}">${rf.l}</text>`;
+      });
+      return s + '</svg>';
+    }
+
+    /* Barras empilhadas 100% com espaço de 2px entre segmentos */
+    function stacked(rows) {
+      const W = 760, rowH = 34, barH = 20, top = 6, labelW = 150, right = 8;
+      const plotW = W - labelW - right;
+      const H = top + rows.length * rowH + 4;
+      const colors = { sucesso: 'var(--good)', ajuda: 'var(--warning)', falha: 'var(--critical)' };
+      const names = { sucesso: '✓ Concluiu sozinho', ajuda: '? Com dificuldade/dica', falha: '✕ Não concluiu' };
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Resultado das tarefas">`;
+      rows.forEach((r, i) => {
+        const y = top + i * rowH + (rowH - barH) / 2;
+        s += `<text x="${labelW - 8}" y="${y + barH / 2 + 4}" text-anchor="end" style="fill:var(--text)">${escapeHtml(r.label)}</text>`;
+        let cx = labelW;
+        const parts = ['sucesso', 'ajuda', 'falha'].filter(k => r.counts[k] > 0);
+        parts.forEach((k, j) => {
+          const w = (r.counts[k] / r.n) * plotW - (j < parts.length - 1 ? 2 : 0);
+          const pct = Math.round(r.counts[k] / r.n * 100);
+          s += `<rect class="bar" tabindex="0" data-tip="<b>${escapeHtml(r.label)}</b><br>${names[k]}: ${r.counts[k]} de ${r.n} (${pct}%)" x="${cx}" y="${y}" width="${Math.max(1, w)}" height="${barH}" rx="4" fill="${colors[k]}"/>`;
+          if (w > 34) s += `<text x="${cx + w / 2}" y="${y + barH / 2 + 4}" text-anchor="middle" style="fill:#0B0F12;font-weight:700">${pct}%</text>`;
+          cx += w + 2;
+        });
+      });
+      return s + '</svg>';
+    }
+
+    function table(head, rows, numCols = []) {
+      return `<table><thead><tr>${head.map((h, i) => `<th class="${numCols.includes(i) ? 'num' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${numCols.includes(i) ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+
+    function render() {
+      const d = loadAval();
+      const isDemo = d.sus.some(r => r.demo) || d.tasks.some(r => r.demo);
+      document.getElementById('demo-banner').classList.toggle('hidden', !isDemo);
+      document.getElementById('data-summary').textContent = `${d.sus.length} questionário(s) SUS • ${d.tasks.length} ficha(s) de observação`;
+      const empty = !d.sus.length && !d.tasks.length;
+      document.getElementById('empty').classList.toggle('hidden', !empty);
+      document.getElementById('dash').classList.toggle('hidden', empty);
+      if (empty) return;
+
+      const sus = [...d.sus].sort((a, b) => a.participantId.localeCompare(b.participantId, 'pt', { numeric: true }));
+      const scores = sus.map(r => r.score);
+      const m = mean(scores), ci = ci95(scores);
+      const allTasks = d.tasks.flatMap(r => r.tasks);
+      const successRate = allTasks.length ? allTasks.filter(t => t.status === 'sucesso').length / allTasks.length : NaN;
+      const completion = allTasks.length ? allTasks.filter(t => t.status !== 'falha').length / allTasks.length : NaN;
+
+      document.getElementById('tiles').innerHTML = `
+        <div class="tile"><div class="k">SUS médio (n = ${scores.length})</div><div class="v">${fmt(m)}</div><div class="s">${ci ? `IC 95%: ${fmt(ci[0])} – ${fmt(ci[1])}` : 'IC exige ≥ 2 respostas'}</div></div>
+        <div class="tile"><div class="k">Classificação</div><div class="v">${scores.length ? susGrade(m) : '—'}</div><div class="s">${scores.length ? `${susAdjective(m)} • ${susAcceptability(m)}` : ''}</div></div>
+        <div class="tile"><div class="k">Meta SUS ≥ 80</div><div class="v">${scores.length ? (m >= 80 ? '✓ Atingida' : '✕ Não atingida') : '—'}</div><div class="s">${scores.length ? `${scores.filter(s => s >= 80).length} de ${scores.length} participantes ≥ 80` : ''}</div></div>
+        <div class="tile"><div class="k">Mediana • DP</div><div class="v">${fmt(median(scores))}</div><div class="s">DP ${fmt(sd(scores))} • mín ${fmt(Math.min(...scores))} • máx ${fmt(Math.max(...scores))}</div></div>
+        <div class="tile"><div class="k">Tarefas concluídas sozinho</div><div class="v">${Number.isFinite(successRate) ? Math.round(successRate * 100) + '%' : '—'}</div><div class="s">${Number.isFinite(completion) ? `${Math.round(completion * 100)}% concluídas (com ou sem dica)` : 'sem fichas de observação'}</div></div>
+      `;
+
+      // Por participante
+      document.getElementById('chart-p').innerHTML = scores.length ? hbar({
+        rows: sus.map(r => ({ label: r.participantId, value: r.score, tip: `<b>${escapeHtml(r.participantId)}</b><br>SUS ${fmt(r.score)} • ${susAdjective(r.score)} • nota ${susGrade(r.score)}` })),
+        max: 100, labelW: 70, refs: [{ v: 68, l: '68 média', c: '#94A3B8' }, { v: 80, l: '80 meta', c: '#22C55E' }],
+      }) : '<p class="muted">Sem questionários SUS.</p>';
+      document.getElementById('table-p').innerHTML = table(['Participante', ...SUS_ITEMS.map((_, i) => 'Q' + (i + 1)), 'SUS', 'Classificação'],
+        sus.map(r => [escapeHtml(r.participantId), ...r.answers, fmt(r.score), `${susGrade(r.score)} • ${susAdjective(r.score)}`]), [...SUS_ITEMS.map((_, i) => i + 1), 11]);
+
+      // Por item
+      const itemMeans = SUS_ITEMS.map((_, i) => mean(sus.map(r => itemContribution(r.answers[i], i))));
+      const rawMeans = SUS_ITEMS.map((_, i) => mean(sus.map(r => r.answers[i])));
+      document.getElementById('chart-i').innerHTML = scores.length ? hbar({
+        rows: SUS_ITEMS.map((t, i) => ({ label: `Q${i + 1} ${i % 2 ? '(−)' : '(+)'}`, value: itemMeans[i], tip: `<b>Q${i + 1}</b> ${escapeHtml(t)}<br>Resposta média ${fmt(rawMeans[i])} (1–5) • contribuição ${fmt(itemMeans[i], 2)} de 4` })),
+        max: 4, labelW: 80, refs: [{ v: 2.5, l: '2,5', c: '#94A3B8' }], valueFmt: v => fmt(v, 2),
+      }) + '<p class="small muted" style="margin:4px 0 0">(+) afirmação positiva • (−) afirmação negativa, já invertida. Passe o mouse para ver o texto.</p>' : '<p class="muted">Sem questionários SUS.</p>';
+      document.getElementById('table-i').innerHTML = table(['Item', 'Afirmação', 'Média (1–5)', 'Contribuição (0–4)'],
+        SUS_ITEMS.map((t, i) => ['Q' + (i + 1), escapeHtml(t), fmt(rawMeans[i], 2), fmt(itemMeans[i], 2)]), [2, 3]);
+
+      // Tarefas
+      const taskRows = TASKS.map(t => {
+        const recs = d.tasks.map(r => r.tasks.find(x => x.id === t.id)).filter(Boolean);
+        const counts = { sucesso: 0, ajuda: 0, falha: 0 };
+        recs.forEach(r => counts[r.status]++);
+        return { t, recs, counts, n: recs.length };
+      });
+      document.getElementById('chart-t').innerHTML = d.tasks.length
+        ? stacked(taskRows.map(r => ({ label: `${r.t.id} ${r.t.short}`, counts: r.counts, n: r.n || 1 })))
+        : '<p class="muted">Sem fichas de observação.</p>';
+      document.getElementById('table-t').innerHTML = table(['Tarefa', 'Sozinho', 'Com dica', 'Não concluiu', 'Tempo médio (s)', 'Erros médios'],
+        taskRows.map(r => [`${r.t.id}. ${r.t.name}`, r.counts.sucesso, r.counts.ajuda, r.counts.falha, fmt(mean(r.recs.map(x => x.seconds)), 0), fmt(mean(r.recs.map(x => x.errors)), 1)]), [1, 2, 3, 4, 5]);
+
+      // Perfil
+      const count = (key) => {
+        const c = {};
+        sus.forEach(r => { const v = r.profile[key] || 'Não informado'; c[v] = (c[v] || 0) + 1; });
+        return Object.entries(c).map(([k, v]) => `${escapeHtml(k)} (${v})`).join(' • ') || '—';
+      };
+      const hasProfile = sus.some(r => r.profile && Object.values(r.profile).some(Boolean));
+      document.getElementById('profile').closest('section').style.display = hasProfile ? '' : 'none';
+      document.getElementById('profile').innerHTML = table(['Característica', 'Distribuição'], [
+        ['Idade', count('age')], ['Vínculo', count('bond')], ['Pratica esporte em grupo', count('freq')], ['Já usou app de esporte', count('usesApps')], ['Aparelho', count('device')],
+      ]);
+
+      // Comentários
+      const items = [];
+      sus.forEach(r => {
+        [['liked', 'Gostou'], ['difficulty', 'Dificuldade'], ['suggestion', 'Mudaria']].forEach(([k, l]) => {
+          if (r.comments && r.comments[k]) items.push(`<div class="comment"><b>${escapeHtml(r.participantId)} • ${l}</b><br>${escapeHtml(r.comments[k])}</div>`);
+        });
+      });
+      d.tasks.forEach(r => {
+        r.tasks.filter(t => t.notes).forEach(t => items.push(`<div class="comment"><b>${escapeHtml(r.participantId)} • Observação ${t.id}</b><br>${escapeHtml(t.notes)}</div>`));
+        if (r.general) items.push(`<div class="comment"><b>${escapeHtml(r.participantId)} • Observação geral</b><br>${escapeHtml(r.general)}</div>`);
+      });
+      document.getElementById('comments').innerHTML = items.join('') || '<p class="muted">Nenhum comentário registrado.</p>';
+
+      bindTips(document.getElementById('dash'));
+    }
+
+    document.getElementById('import').addEventListener('change', async e => {
+      let total = 0;
+      for (const f of e.target.files) {
+        const txt = await f.text();
+        if (/\.csv$/i.test(f.name) || !/^\s*[{[]/.test(txt)) {
+          try {
+            const r = importGoogleFormsCSV(txt);
+            total += r.imported;
+            if (r.incompletas.length) alert(`${r.incompletas.length} resposta(s) sem as 10 afirmações ficaram de fora (o SUS só é calculado com as 10): ${r.incompletas.join(', ')}.`);
+          } catch (err) { alert(`Não foi possível ler ${f.name}: ${err.message}`); }
+          continue;
+        }
+        try { total += mergeImported(JSON.parse(txt)); }
+        catch (err) { alert(`Não foi possível ler ${f.name}: arquivo não é um JSON exportado por este painel.`); }
+      }
+      e.target.value = '';
+      render();
+      if (total) alert(`${total} registro(s) importado(s) ou atualizado(s).`);
+    });
+
+    function clearAll() {
+      if (!confirm('Apagar TODAS as respostas salvas neste navegador? Exporte antes se precisar guardar.')) return;
+      saveAval({ sus: [], tasks: [] });
+      render();
+    }
+    function removeDemo() {
+      const d = loadAval();
+      saveAval({ sus: d.sus.filter(r => !r.demo), tasks: d.tasks.filter(r => !r.demo) });
+      render();
+    }
+    /* Dados FICTÍCIOS apenas para visualizar o painel (marcados com demo: true) */
+    function loadDemo() {
+      const d = loadAval();
+      const A = [[4,2,5,1,4,2,5,2,4,1],[5,1,5,1,4,1,5,1,5,2],[4,2,4,2,4,2,4,2,4,2],[3,2,4,1,4,2,5,2,4,1],[5,1,5,1,5,1,5,1,5,1],[4,1,4,2,3,2,4,2,4,2]];
+      const S = [['sucesso','sucesso','sucesso','sucesso','ajuda','sucesso'],['sucesso','ajuda','sucesso','sucesso','sucesso','sucesso'],['sucesso','sucesso','sucesso','ajuda','ajuda','sucesso'],['sucesso','sucesso','ajuda','sucesso','falha','sucesso'],['sucesso','sucesso','sucesso','sucesso','sucesso','sucesso'],['sucesso','ajuda','sucesso','ajuda','sucesso','sucesso']];
+      A.forEach((answers, i) => {
+        const pid = `EX${i + 1}`;
+        if (!d.sus.some(r => r.participantId === pid)) d.sus.push({ demo: true, participantId: pid, timestamp: '2000-01-01T00:00:00Z', profile: { age: '18–20', bond: 'Estudante de graduação', freq: 'Uma vez por semana', usesApps: 'Só grupos de WhatsApp', device: 'Celular' }, answers, score: susScore(answers), comments: { liked: i === 0 ? '(exemplo) Comentário fictício de demonstração.' : '', difficulty: '', suggestion: '' } });
+        if (!d.tasks.some(r => r.participantId === pid)) d.tasks.push({ demo: true, participantId: pid, timestamp: '2000-01-01T00:00:00Z', observer: 'exemplo', general: '', tasks: TASKS.map((t, j) => ({ id: t.id, status: S[i][j], seconds: Math.round(t.target * (0.5 + ((i + j) % 5) * 0.2)), errors: S[i][j] === 'sucesso' ? 0 : 1 + (i % 2), notes: '' })) });
+      });
+      saveAval(d);
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
