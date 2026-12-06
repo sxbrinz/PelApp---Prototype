@@ -1,4 +1,4 @@
-#  PelApp — Protótipo Interativo
+#  PelApp 
 
 Protótipo funcional desenvolvido para a disciplina de **Interação Humano-Computador** da **Universidade Federal de Ouro Preto (UFOP)**. 
 
