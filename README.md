@@ -23,8 +23,6 @@ Por se tratar de um protótipo de validação de UX/UI, todos os dados são pers
 Após a avaliação heurística (Relatório 1), o plano de mudanças (Relatório 2) foi aplicado ao protótipo. Para validar o resultado com usuários:
 
 * 📝 **Questionário SUS (participante):** [Google Forms — Aplicação SUS - Pelapp](https://forms.gle/u7GhrS7nTXeahon16)
-* ⏱️ **Ficha de observação das tarefas (pesquisador):** [`avaliacao/observacao.html`](https://sxbrinz.github.io/PelApp---Prototype/avaliacao/observacao.html)
-* 📊 **Painel de resultados:** [`avaliacao/resultados.html`](https://sxbrinz.github.io/PelApp---Prototype/avaliacao/resultados.html)
 
 Para consolidar: baixe as respostas do Google Forms em CSV (Respostas › ⋮ › Baixar respostas) e importe no painel — a 1ª resposta vira P01, a 2ª P02, na ordem de envio, o mesmo código da ficha de observação. As fichas ficam no navegador do aparelho usado; exporte o JSON de cada aparelho e importe no painel também.
 
